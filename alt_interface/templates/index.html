@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interface de Gerenciamento - Tema Alternativo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" integrity="" crossorigin="anonymous" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=arrow_back_ios" />
+    <link rel="stylesheet" href="../static/css/style.css">
+    <style>
+        body { margin: 0; }
+    </style>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com; connect-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:;">
+    <meta name="referrer" content="no-referrer">
+    <meta name="color-scheme" content="light dark">
+</head>
+<body>
+
+<div class="d-flex flex-column min-vh-100">
+    <div class="main-content flex-grow-1">
+        <div class="box labStatus-box">
+            <h1 class="title">Status do Laboratório</h1>
+            <div id="ip-box">
+                <form id="ip-range-form" class="mb-3">
+                    <label for="ip-range-input" class="form-label"><b>Informe a faixa de IPs do laboratório:</b></label>
+                    <div class="input-group input-group">
+                        <input type="text" class="form-control" id="ip-range-input" placeholder="Ex: 10.100.64.100 - 10.100.64.150" required>
+                        <button class="btn btn-success" type="submit">Confirmar</button>
+                    </div>
+                    <div class="form-text">Após confirmar, o sistema será configurado e o monitoramento poderá ser iniciado.</div>
+                </form>
+                <div id="monitoring-wrapper" class="is-hidden">
+                    <div class="monitoring-controls mb-3">
+                        <button id="startButton" class="btn btn-primary btn">Verificar Status do Laboratório</button>
+                    </div>
+                    <div class="ip-buttons-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="box serverInfo-box view">
+            <h1 class="title">Informações do Servidor</h1>
+            <div class="server-info-container p-3">
+                <div class="graphs-box row g-3 d-flex justify-content-evenly">
+                    <div class="col-lg-1 col-md-3 col-12 text-center serverInfo-sidemenu d-flex flex-column">
+                        <div class="metric-icon" data-metric="cpu"><span class="icon">💻</span><span class="label">CPU</span></div>
+                        <div class="metric-icon" data-metric="memory"><span class="icon">🧠</span><span class="label">Memória</span></div>
+                        <div class="metric-icon" data-metric="disk"><span class="icon">💾</span><span class="label">Disco</span></div>
+                        <div class="metric-icon" data-metric="network"><span class="icon">🌐</span><span class="label">Rede</span></div>
+                        <div class="metric-icon" data-metric="processes"><span class="icon">⚙️</span><span class="label">Processos</span></div>
+                        <div class="metric-icon" data-metric="temperature"><span class="icon">🌡️</span><span class="label">Temperatura</span></div>
+                    </div>
+
+                    <div class="col-lg-11 col-md-9 col-12">
+                        <div class="serverInfo-content">
+                            <div class="info-default"><p>Selecione um componente no menu ao lado para visualizar suas informações detalhadas.</p></div>
+                            <div class="info-section" id="cpu-info">
+                                <h2>Informações da CPU</h2>
+                                <div class="performance-graph"><canvas id="cpuGraph"></canvas></div>
+                                <div class="specs-grid">
+                                    <div class="spec-row"><span class="spec-label">Processador:</span><span class="spec-value" id="cpu-processor">Carregando...</span></div>
+                                    <div class="spec-row"><span class="spec-label">Núcleos Físicos:</span><span class="spec-value" id="cpu-cores">Carregando...</span></div>
+                                    <div class="spec-row"><span class="spec-label">Threads:</span><span class="spec-value" id="cpu-threads">Carregando...</span></div>
+                                    <div class="spec-row"><span class="spec-label">Velocidade:</span><span class="spec-value"id="cpu-frequency">Carregando...</span></div>
+                                    <div class="spec-row"><span class="spec-label">Uso Geral:</span><span class="spec-value" id="cpu-usage">Carregando...</span></div>
+                                </div>
+                            </div>
+                            <div class="info-section" id="memory-info">
+                                <h2>Informações de Memória</h2>
+                                <div class="performance-graph"><canvas id="memoryGraph"></canvas></div>
+                                <div class="specs-grid">
+                                    <div class="spec-row"><span class="spec-label">Total:</span><span class="spec-value" id="mem-total">Carregando...</span></div>
+                                    <div class="spec-row"><span class="spec-label">Em Uso:</span><span class="spec-value" id="mem-used">Carregando...</span></div>
+                                    <div class="spec-row"><span class="spec-label">Disponível:</span><span class="spec-value" id="mem-available">Carregando...</span></div>
+                                    <div class="spec-row"><span class="spec-label">Swap Total:</span><span class="spec-value" id="swap-total">Carregando...</span></div>
+                                    <div class="spec-row"><span class="spec-label">Swap Usado:</span><span class="spec-value" id="swap-used">Carregando...</span></div>
+                                    <div class="spec-row"><span class="spec-label">Swap Livre:</span><span class="spec-value" id="swap-free">Carregando...</span></div>
+                                </div>
+                            </div>
+                            <div class="info-section" id="disk-info">
+                                <h2>Informações de Disco</h2>
+                                <div class="performance-graph"><canvas id="diskGraph"></canvas></div>
+                                <div class="specs-grid">
+                                    <div class="spec-row"><span class="spec-label">Taxa de Leitura:</span><span class="spec-value" id="disk-read-rate">Carregando...</span></div>
+                                    <div class="spec-row"><span class="spec-label">Taxa de Escrita:</span><span class="spec-value" id="disk-write-rate">Carregando...</span></div>
+                                    <div class="spec-row"><span class="spec-label">IOPS de Leitura:</span><span class="spec-value" id="disk-read-iops">Carregando...</span></div>
+                                    <div class="spec-row"><span class="spec-label">IOPS de Escrita:</span><span class="spec-value" id="disk-write-iops">Carregando...</span></div>
+                                </div>
+                                <div class="specs-grid mt-3" id="disk-details"><p>Carregando partições...</p></div>
+                            </div>
+                            <div class="info-section" id="network-info">
+                                <h2>Informações de Rede</h2>
+                                <div class="performance-graph"><canvas id="networkGraph"></canvas></div>
+                                <div class="specs-grid">
+                                    <div class="spec-row"><span class="spec-label">Upload:</span><span class="spec-value" id="net-upload">Carregando...</span></div>
+                                    <div class="spec-row"><span class="spec-label">Download:</span><span class="spec-value" id="net-download">Carregando...</span></div>
+                                </div>
+                            </div>
+                            <div class="info-section" id="processes-info">
+                                <h2>Informações de Processos</h2>
+                                <div class="performance-graph"><canvas id="processesGraph"></canvas></div>
+                                <div class="specs-grid">
+                                    <div class="spec-row"><span class="spec-label">Total de Processos:</span><span class="spec-value" id="processes-total">Carregando...</span></div>
+                                    <div class="spec-row"><span class="spec-label">Processos Ativos:</span><span class="spec-value" id="processes-running">Carregando...</span></div>
+                                    <div class="spec-row"><span class="spec-label">Processos Inativos:</span><span class="spec-value" id="processes-sleeping">Carregando...</span></div>
+                                    <div class="spec-row"><span class="spec-label">Processos Zombie:</span><span class="spec-value" id="processes-zombie">Carregando...</span></div>
+                                </div>
+                                <div class="mt-4">
+                                    <h5>Top 20 Processos (por uso de CPU)</h5>
+                                    <div id="processes-list" class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                                        <p class="text-muted">Carregando lista de processos...</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="info-section" id="temperature-info">
+                                <h2>Informações de Temperatura</h2>
+                                <div class="performance-graph"><canvas id="temperatureGraph"></canvas></div>
+                                <div class="specs-grid">
+                                    <div class="spec-row"><span class="spec-label">Temperatura CPU:</span><span class="spec-value" id="temp-cpu">Carregando...</span></div>
+                                    <div class="spec-row"><span class="spec-label">Temperatura Média:</span><span class="spec-value" id="temp-average">Carregando...</span></div>
+                                    <div class="spec-row"><span class="spec-label">Temperatura Máxima:</span><span class="spec-value" id="temp-max">Carregando...</span></div>
+                                    <div class="spec-row"><span class="spec-label">Status:</span><span class="spec-value" id="temp-status">Carregando...</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+        <div class="box mt-4">
+            <h1 class="title">Agendar Ação do Laboratório</h1>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="card h-100 border-primary">
+                        <div class="card-body text-center">
+                            <div class="mb-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="48px" viewBox="0 -960 960 960" width="48px" fill="#1f6feb">
+                                    <path d="M360-840v-80h240v80H360Zm80 440h80v-240h-80v240Zm40 320q-74 0-139.5-28.5T226-186q-49-49-78-114.5T120-440q0-74 29-139.5t78-114.5q49-49 114.5-78T480-800q62 0 119 20t107 58l56-56 56 56-56 56q38 50 58 107t20 119q0 74-28.5 139.5T734-186q-49 49-114.5 78T480-80Zm0-80q116 0 198-82t82-198q0-116-82-198t-198-82q-116 0-198 82t-82 198q0 116 82 198t198 82Zm0-280Z"/>
+                                </svg>
+                            </div>
+                            <h5 class="card-title">Configurar Agendamento</h5>
+                            <p class="card-text text-muted">Configure ações automáticas para ligar/desligar o laboratório</p>
+                            <button type="button" class="btn btn-primary btn-lg" data-bs-toggle="modal" data-bs-target="#scheduleModal">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="white" class="me-2">
+                                    <path d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z"/>
+                                </svg>
+                                Configurar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100 border-secondary">
+                        <div class="card-body text-center">
+                            <div class="mb-3">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="48px" viewBox="0 -960 960 960" width="48px" fill="#6c757d">
+                                    <path d="M200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-80h80v80h320v-80h80v80h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Zm0-480h560v-80H200v80Zm0 0v-80 80Zm280 240q-17 0-28.5-11.5T440-440q0-17 11.5-28.5T480-480q17 0 28.5 11.5T520-440q0 17-11.5 28.5T480-400Zm-160 0q-17 0-28.5-11.5T280-440q0-17 11.5-28.5T320-480q17 0 28.5 11.5T360-440q0 17-11.5 28.5T320-400Zm320 0q-17 0-28.5-11.5T600-440q0-17 11.5-28.5T640-480q17 0 28.5 11.5T680-440q0 17-11.5 28.5T640-400Z"/>
+                                </svg>
+                            </div>
+                            <h5 class="card-title">Ver Agendamentos</h5>
+                            <p class="card-text text-muted">Visualize e gerencie todos os agendamentos ativos</p>
+                            <button type="button" class="btn btn-secondary btn-lg" id="viewSchedulesBtn">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="white" class="me-2">
+                                    <path d="M480-320q75 0 127.5-52.5T660-500q0-75-52.5-127.5T480-680q-75 0-127.5 52.5T300-500q0 75 52.5 127.5T480-320Zm0-72q-45 0-76.5-31.5T372-500q0-45 31.5-76.5T480-608q45 0 76.5 31.5T588-500q0 45-31.5 76.5T480-392Zm0 192q-146 0-266-81.5T40-500q54-137 174-218.5T480-800q146 0 266 81.5T920-500q-54 137-174 218.5T480-200Zm0-300Zm0 220q113 0 207.5-59.5T832-500q-50-101-144.5-160.5T480-720q-113 0-207.5 59.5T128-500q50 101 144.5 160.5T480-280Z"/>
+                                </svg>
+                                Visualizar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal -->
+        <div class="modal fade" id="scheduleModal" tabindex="-1" aria-labelledby="scheduleModalLabel" aria-hidden="true">
+          <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+              <form id="scheduleForm">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="scheduleModalLabel">Agendar Ação do Laboratório</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                  <div class="mb-3">
+                    <label for="frequency" class="form-label">Frequência</label>
+                    <select class="form-select" id="frequency" required>
+                      <option value="" selected disabled>Selecione a frequência</option>
+                      <option value="daily">Diária</option>
+                      <option value="weekly">Semanal</option>
+                      <option value="monthly">Mensal</option>
+                    </select>
+                  </div>
+                  <div class="mb-3" id="weeklyOptions" style="display: none;">
+                    <label for="dayOfWeek" class="form-label">Dia da Semana</label>
+                    <select class="form-select" id="dayOfWeek">
+                      <option value="1">Segunda-feira</option>
+                      <option value="2">Terça-feira</option>
+                      <option value="3">Quarta-feira</option>
+                      <option value="4">Quinta-feira</option>
+                      <option value="5">Sexta-feira</option>
+                      <option value="6">Sábado</option>
+                      <option value="0">Domingo</option>
+                    </select>
+                  </div>
+                  <div class="mb-3" id="monthlyOptions" style="display: none;">
+                    <label for="dayOfMonth" class="form-label">Dia do Mês</label>
+                    <input type="number" class="form-control" id="dayOfMonth" min="1" max="31" placeholder="1-31">
+                  </div>
+                  <div class="mb-3">
+                    <label for="scheduleTime" class="form-label">Horário (formato 24h)</label>
+                    <input type="text" class="form-control" id="scheduleTime" placeholder="HH:MM" pattern="[0-9]{2}:[0-9]{2}" title="Formato: HH:MM (24 horas)" required>
+                  </div>
+                  <div class="mb-3">
+                    <label for="labAction" class="form-label">Ação</label>
+                    <select class="form-select" id="labAction" required>
+                      <option value="" selected disabled>Selecione a ação</option>
+                      <option value="turn_on">Ligar Laboratório</option>
+                      <option value="turn_off">Desligar Laboratório</option>
+                    </select>
+                  </div>
+                  <div id="scheduleFeedback" class="text-danger"></div>
+                </div>
+                <div class="modal-footer">
+                  <button type="submit" class="btn btn-primary">Agendar</button>
+                  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal for Viewing Schedules -->
+        <div class="modal fade" id="viewSchedulesModal" tabindex="-1" aria-labelledby="viewSchedulesModalLabel" aria-hidden="true">
+          <div class="modal-dialog modal-xl large-modal">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title" id="viewSchedulesModalLabel">Agendamentos Atuais</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+              </div>
+              <div class="modal-body">
+                <div id="schedulesList">
+                  <p>Carregando agendamentos...</p>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+                <div class="buttons-box col-12 row justify-content-center align-items-center mt-4">
+                    <div class="col-sm-6 col-md-5 col-lg-4 d-flex justify-content-center">
+                        <div class="lab-management-menu d-flex flex-row">
+                            <div class="control-btn" id="btn-ligar"><span class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3"><path d="M480-480q-17 0-28.5-11.5T440-520v-320q0-17 11.5-28.5T480-880q17 0 28.5 11.5T520-840v320q0 17-11.5 28.5T480-480Zm0 360q-75 0-140.5-28.5t-114-77q-48.5-48.5-77-114T120-480q0-61 20-118.5T198-704q11-14 28-13.5t30 13.5q11 11 10 27t-11 30q-27 36-41 79t-14 88q0 117 81.5 198.5T480-200q117 0 198.5-81.5T760-480q0-46-13.5-89.5T704-649q-10-13-11-28.5t10-26.5q12-12 29-12.5t28 12.5q39 48 59.5 105T840-480q0 75-28.5 140.5t-77 114q-48.5 48.5-114 77T480-120Z"/></svg>
+                            </span><span class="label">Ligar Lab.</span></div>
+                            <div class="control-btn" id="btn-desligar"><span class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3"><path d="m336-280 144-144 144 144 56-56-144-144 144-144-56-56-144 144-144-144-56 56 144 144-144 144 56 56ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/></svg>
+                            </span><span class="label">Desligar Lab.</span></div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-5 col-lg-4 d-flex justify-content-center">
+                        <div class="lab-management-menu d-flex flex-row">
+                            <div class="control-btn" id="btn-ligar-internet"><span class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3"><path d="M480-480q-17 0-28.5-11.5T440-520v-320q0-17 11.5-28.5T480-880q17 0 28.5 11.5T520-840v320q0 17-11.5 28.5T480-480Zm0 360q-75 0-140.5-28.5t-114-77q-48.5-48.5-77-114T120-480q0-61 20-118.5T198-704q11-14 28-13.5t30 13.5q11 11 10 27t-11 30q-27 36-41 79t-14 88q0 117 81.5 198.5T480-200q117 0 198.5-81.5T760-480q0-46-13.5-89.5T704-649q-10-13-11-28.5t10-26.5q12-12 29-12.5t28 12.5q39 48 59.5 105T840-480q0 75-28.5 140.5t-77 114q-48.5 48.5-114 77T480-120Z"/></svg>
+                            </span><span class="label">Ligar Internet</span></div>
+                            <div class="control-btn" id="btn-desligar-internet"><span class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3"><path d="m336-280 144-144 144 144 56-56-144-144 144-144-56-56-144 144-144-144-56 56 144 144-144 144 56 56ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/></svg>
+                            </span><span class="label">Desligar Internet</span></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div id="clientMenu-box" class="box mt-4 view is-hidden">
+            <h1 class="title" id="client-menu-title"></h1>
+            <button id="back-to-server-info" class="btn btn-secondary mb-3">Voltar</button>
+            <div class="client-container row g-3 justify-content-evenly align-items-center">
+                <div class="col-lg-9 col-md-8 col-12 h-100">
+                    <div class="p-3 border rounded">
+                        <h2>Execução de Comandos Individual</h2>
+                        <form id="commandForm-individual">
+                            <div class="input-group input-group">
+                                <input type="text" class="form-control" id="commandInput-individual" list="allowedCommands" placeholder="Digite um comando para a máquina selecionada">
+                                <button class="btn btn-primary" type="submit">Executar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-4 col-12 text-center serverInfo-sidemenu d-flex flex-column gap-2">
+                    <div class="control-btn btn-lg" id="client-btn-desligar"><span class="icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#e3e3e3"><path d="m336-280 144-144 144 144 56-56-144-144 144-144-56-56-144 144-144-144-56 56 144 144-144 144 56 56ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/></svg>
+                    </span><span class="label">Desligar PC</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="box mt-4">
+            <h1>Execução de Comandos Geral</h1>
+            <form id="commandForm">
+                <div class="input-group input-group">
+                    <input type="text" class="form-control" id="commandInput" list="allowedCommands" placeholder="Digite um comando para executar em todas as máquinas">
+                    <button class="btn btn-primary" type="submit">Executar</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="script-output"></div>
+    </div>
+
+    <div class="container-fluid text-light py-4 footer-bg-custom d-flex">
+        <div class="d-inline-flex align-items-center justify-content-center p-3 rounded-3 logo-background">
+            <img src="../../static/img/LIFTO.png" alt="LIFTO's logo" width="60" height="60">
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js" integrity="" crossorigin="anonymous"></script>
+<script type="module" src="../static/js/script.modular.js"></script>
+<script src="../static/js/dark_mode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="" crossorigin="anonymous"></script>
+</body>
+</html>
+
